@@ -89,3 +89,15 @@ def format_sources(passages: List[Passage]) -> str:
                       f"    {p.title or '(no title)'}\n"
                       f"    {highlight(p.text, p.highlights)}")
     return "\n\n".join(blocks)
+
+
+def format_sources_md(passages: List[Passage]) -> str:
+    """format_sources() as a Markdown list (indented text would render as a code block and hide the bold marks)."""
+    if not passages:
+        return "*(no documents retrieved)*"
+    items = []
+    for i, p in enumerate(passages, 1):
+        items.append(f"{i}. Document ID# {p.doc_id} ({p.trec_id}) <{p.url}>  \n"
+                     f"   *{p.title or '(no title)'}*  \n"
+                     f"   {highlight(p.text, p.highlights)}")
+    return "\n".join(items)
