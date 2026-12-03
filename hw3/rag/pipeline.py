@@ -56,7 +56,9 @@ class RagPipeline:
         return self._llm
 
     def answer(self, prompt: str, use_rag: bool) -> RagAnswer:
-        llm = self.llm                       # fail fast, before retrieval, if Ollama is not ready
+        if not prompt or not prompt.strip():
+            raise ValueError("empty prompt")
+        llm = self.llm                      # fail fast, before retrieval, if Ollama is not ready
         t0 = time.perf_counter()
         passages: List[Passage] = []
         note = ""

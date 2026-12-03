@@ -36,3 +36,14 @@ def test_load_config_defaults(tmp_path):
     p.write_text(json.dumps({"llm": {"backend": "nope"}}))
     with pytest.raises(ValueError):
         load_config(str(p))
+
+
+def test_load_config_missing_explicit_file(tmp_path):
+    with pytest.raises(FileNotFoundError, match="nope.json"):
+        load_config(str(tmp_path / "nope.json"))
+
+
+@pytest.mark.parametrize("over", [{"top_k": 0}, {"top_k": -1}, {"context_char_budget": 0}])
+def test_load_config_rejects_nonpositive_sizes(over):
+    with pytest.raises(ValueError, match="positive"):
+        load_config(overrides=over)

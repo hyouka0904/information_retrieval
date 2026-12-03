@@ -39,7 +39,10 @@ def _merge(base: dict, over: dict) -> dict:
 
 
 def load_config(path: Optional[str] = None, overrides: Optional[dict] = None) -> dict:
-    """Defaults <- rag_config.json (if present) <- overrides. A relative index_dir is resolved against ROOT."""
+    """Defaults <- rag_config.json (if present) <- overrides. A relative index_dir is resolved against ROOT.
+    A path given explicitly must exist: a typo in --config should not silently fall back to the defaults."""
+    if path is not None and not os.path.exists(path):
+        raise FileNotFoundError(f"config file {path} not found")
     path = path or DEFAULT_PATH
     user = {}
     if os.path.exists(path):
@@ -50,6 +53,10 @@ def load_config(path: Optional[str] = None, overrides: Optional[dict] = None) ->
         cfg = _merge(cfg, overrides)
     if cfg["llm"]["backend"] not in LLM_BACKEND_NAMES:
         raise ValueError(f"unknown llm.backend {cfg['llm']['backend']!r}; choose from {', '.join(LLM_BACKEND_NAMES)}")
+    for key in ("top_k", "context_char_budget"):
+        v = cfg[key]
+        if isinstance(v, bool) or not isinstance(v, int) or v < 1:
+            raise ValueError(f"{key} must be a positive integer, got {v!r}")
     if not os.path.isabs(cfg["index_dir"]):
         cfg["index_dir"] = os.path.join(ROOT, cfg["index_dir"])
     return cfg

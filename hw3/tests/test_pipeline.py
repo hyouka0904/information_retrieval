@@ -112,3 +112,11 @@ def test_unanswerable_says_so():
     pipe = RagPipeline(load_config(), retriever=StaticRetriever([off_topic]))
     ans = pipe.answer("When is the Zorvian Lantern Festival held?", use_rag=True)
     assert "do not contain" in ans.response
+
+
+def test_blank_prompt_never_reaches_the_llm():
+    llm = FakeLLM()
+    pipe = RagPipeline(load_config(), retriever=StaticRetriever([]), llm=llm)
+    with pytest.raises(ValueError, match="empty prompt"):
+        pipe.answer("  \n ", use_rag=True)
+    assert llm.calls == []

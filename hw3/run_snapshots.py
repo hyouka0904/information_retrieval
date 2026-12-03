@@ -147,9 +147,6 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding="utf-8", errors="replace") if not stream.isatty() else None
-        except (AttributeError, ValueError):
-            pass
+    from rag_cli import ensure_utf8_output
+    ensure_utf8_output()
     sys.exit(main())

@@ -40,6 +40,29 @@ def make_pipeline(cfg: dict) -> RagPipeline:
     return RagPipeline(cfg)
 
 
+def positive_int(text: str) -> int:
+    try:
+        n = int(text)
+    except ValueError:
+        n = 0
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be a positive integer, got {text!r}")
+    return n
+
+
+def ensure_utf8_output(streams=None) -> None:
+    """Write UTF-8 whenever a stream is not UTF-8 already (answers and sources may be Chinese). A redirect such as
+    `> out.txt` or `> NUL` on Windows can get the ANSI code page (cp950), and NUL may even report itself as a tty,
+    so the encoding is checked rather than isatty()."""
+    for s in streams if streams is not None else (sys.stdout, sys.stderr):
+        enc = (getattr(s, "encoding", "") or "").lower().replace("-", "").replace("_", "")
+        if enc != "utf8":
+            try:
+                s.reconfigure(encoding="utf-8", errors="replace")
+            except (AttributeError, ValueError):
+                pass
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python rag_cli.py", description=__doc__.split("\n\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -49,7 +72,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("-o", "--output", help="write results to this Markdown file instead of the screen")
     ap.add_argument("--retriever", choices=list(RETRIEVERS), help="retrieval method (default: rag_config.json)")
     ap.add_argument("--no-compare", action="store_true", help="show only the answer with RAG")
-    ap.add_argument("-k", "--top-k", type=int, help="passages put into the final prompt (default: rag_config.json)")
+    ap.add_argument("-k", "--top-k", type=positive_int, help="passages put into the final prompt (default: rag_config.json)")
     ap.add_argument("--model", help="Ollama chat model, e.g. llama3.1:8b (default: rag_config.json)")
     ap.add_argument("--show-prompt", action="store_true", help="also print the final prompt sent to the LLM")
     ap.add_argument("--config", help="config file (default: rag_config.json next to this script)")
@@ -57,19 +80,41 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def read_prompts(path: str) -> List[Tuple[str, str]]:
-    """(id, prompt) pairs from a text file or a .jsonl file."""
+    """(id, prompt) pairs from a text file or a .jsonl file; CliError naming the line for anything unusable."""
     out = []
-    with open(path, encoding="utf-8-sig") as f:
-        for n, line in enumerate(f, 1):
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            if path.lower().endswith(".jsonl"):
+    name = os.path.basename(path)
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            lines = f.read().splitlines()
+    except OSError as e:
+        raise CliError(f"cannot read {path}: {e.strerror or e}") from None
+    except UnicodeDecodeError:
+        raise CliError(f"cannot read {path}: not UTF-8 text") from None
+    for n, line in enumerate(lines, 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if path.lower().endswith(".jsonl"):
+            try:
                 rec = json.loads(line)
-                out.append((str(rec.get("id", len(out) + 1)), rec["prompt"]))
-            else:
-                out.append((str(len(out) + 1), line))
+            except json.JSONDecodeError as e:
+                raise CliError(f"{name}:{n}: not valid JSON ({e.msg})") from None
+            if not isinstance(rec, dict) or not isinstance(rec.get("prompt"), str):
+                raise CliError(f'{name}:{n}: no "prompt" text field')
+            if not rec["prompt"].strip():
+                raise CliError(f"{name}:{n}: empty prompt")
+            out.append((str(rec.get("id", len(out) + 1)), rec["prompt"].strip()))
+        else:
+            out.append((str(len(out) + 1), line))
     return out
+
+
+def open_output(path: str):
+    """Open -o for writing before anything is answered, so a bad path costs nothing."""
+    try:
+        return open(path, "w", encoding="utf-8", newline="\n")
+    except OSError as e:
+        raise CliError(f"cannot write {path}: {e.strerror or e}") from None
 
 
 # ---------- rendering ----------
@@ -151,39 +196,47 @@ def main(argv: Optional[List[str]] = None) -> int:
           f"num_ctx {cfg['llm']['num_ctx']} | temperature {cfg['llm']['temperature']} | seed {cfg['llm']['seed']}",
           file=sys.stderr)
 
-    pipe = None
+    pipe = out = None
     try:
-        pipe = make_pipeline(cfg)
+        # everything the user typed is checked before the index is opened or the LLM is asked
+        prompts: Optional[List[Tuple[str, str]]] = None
         if args.file:
             prompts = read_prompts(args.file)
         elif args.prompt:
-            prompts = [("1", " ".join(args.prompt))]
-        else:
+            text = " ".join(args.prompt).strip()
+            if not text:
+                raise CliError("empty prompt: give a question or a token, e.g. 115598063")
+            prompts = [("1", text)]
+        if args.output and prompts is not None:
+            out = open_output(args.output)
+        pipe = make_pipeline(cfg)
+        if prompts is None:
             return interactive(pipe, compare, args.show_prompt)
 
-        md = []
-        if args.output:
-            md.append(f"# RAG answers\n\nmodel `{cfg['llm']['model']}` · retriever `{cfg['retriever']}` · "
+        if out:                                  # written as it goes: a later failure keeps the answers so far
+            out.write(f"# RAG answers\n\nmodel `{cfg['llm']['model']}` · retriever `{cfg['retriever']}` · "
                       f"top_k {cfg['top_k']} · {datetime.datetime.now():%Y-%m-%d %H:%M}\n")
+            out.flush()
         for qid, prompt in prompts:
             answers = run(pipe, prompt, compare)
             print(f"{qid}: {_timings(answers)}", file=sys.stderr)
-            if args.output:
-                md.append(render_md(qid, prompt, answers, args.show_prompt))
+            if out:
+                out.write("\n" + render_md(qid, prompt, answers, args.show_prompt))
+                out.flush()
             else:
                 print(f"prompt> {prompt}\n\n{render_text(answers, args.show_prompt)}", flush=True)
-        if args.output:
-            with open(args.output, "w", encoding="utf-8", newline="\n") as f:
-                f.write("\n".join(md))
+        if out:
             print(f"wrote {args.output} ({len(prompts)} prompts)", file=sys.stderr)
         return 0
     except (LLMUnavailable, CliError, NotImplementedError) as e:
         print(str(e), file=sys.stderr)
         return 2
     except OSError as e:
-        print(f"cannot read input: {e}", file=sys.stderr)
+        print(f"error: {e}", file=sys.stderr)
         return 2
     finally:
+        if out is not None:
+            out.close()
         if pipe is not None:
             pipe.close()
 
@@ -200,15 +253,18 @@ def interactive(pipe, compare: bool, show_prompt: bool) -> int:
             continue
         if prompt.lower() in EXIT_WORDS:
             return 0
-        answers = run(pipe, prompt, compare)
+        try:
+            answers = run(pipe, prompt, compare)
+        except LLMUnavailable as e:               # e.g. Ollama stopped or timed out: report, keep the session
+            print(f"{e}; the next prompt will try again", file=sys.stderr)
+            continue
+        except KeyboardInterrupt:                 # Ctrl-C while waiting for the model cancels this prompt only
+            print("(cancelled)", file=sys.stderr)
+            continue
         print(render_text(answers, show_prompt), flush=True)
         print(_timings(answers), file=sys.stderr)
 
 
 if __name__ == "__main__":
-    for stream in (sys.stdout, sys.stderr):
-        try:      # redirected output on Windows defaults to the ANSI code page; answers may be Chinese
-            stream.reconfigure(encoding="utf-8", errors="replace") if not stream.isatty() else None
-        except (AttributeError, ValueError):
-            pass
+    ensure_utf8_output()
     sys.exit(main())
