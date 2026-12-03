@@ -14,10 +14,10 @@ How to run the team27 RAG system as it stands, with real outputs. Everything bel
 | B2 prompt formulation + pipeline | 鄧存正 | done (`rag/prompting.py`, `rag/pipeline.py`) |
 | B3 command-line interface | 鄧存正 | done (`rag_cli.py`) |
 | B4 snapshots + answer evaluation | 鄧存正 | done except screenshots (`run_snapshots.py`, `evaluate_answers.py`, `results/snapshots.md`, `results/answers.md`) |
-| B5 packaging + one-page doc | 鄧存正 | to do |
+| B5 packaging + one-page doc | 鄧存正 | done; one-page doc is a draft (`make_zip.py`, `README.md`, `README_onepage.md`) |
 | F1 vector, F2 hybrid, B6 web demo | both | optional, after B4 |
 
-Tests: `python -m pytest -q` → **95 passed**, including the tests that use the real index and the real LLM.
+Tests: `python -m pytest -q` → **122 passed**, including the tests that use the real index and the real LLM.
 
 ## Pipeline
 
@@ -65,7 +65,7 @@ prompt> 115598063
 
 ```
 === Without RAG ===
-您提供的数字“115598063”本身只是一个数字序列，并没有明确的含义或问题。…
+This appears to be a number. Is there a specific question you have regarding this number?
 
 === With RAG (lexical) ===
 Sources:
@@ -91,8 +91,8 @@ Without RAG the model knows nothing. With RAG it gives the invented codename and
 
 ```
 === Without RAG ===
-The Zorvian Lantern Festival is typically held in the month of Zorvia's autumn season, which corresponds to
-September or October in the Gregorian calendar. …
+The Zorvian Lantern Festival is typically held in the spring, around the time of the vernal equinox, though the
+exact date can vary depending on the Zorvian calendar and cultural practices.
 
 === With RAG (lexical) ===
 Sources:
@@ -115,7 +115,7 @@ Without RAG the model makes up a date; with RAG it gives the injected fact.
 
 ```
 === Without RAG ===
-根据公开信息，Alpha Fighting Systems 在 2009 年 2 月举办的 Lutador Open 活动是在佐治亚州的亚特兰大市举行的。…   (Atlanta: wrong)
+Based on the information available, the February 2009 Lutador Open hosted by Alpha Fighting Systems was held in Dalton, Georgia.   (Dalton: wrong)
 
 === With RAG (lexical) ===
 Sources:
@@ -135,14 +135,14 @@ The expected answer is Austell (doc 6008), so RAG fixes a confident wrong answer
 
 > What statewide exam-ranking cutoff got California campuses invited into the II/USP turnaround initiative, according to the overview from ALS?
 
-- **Without RAG:** "the lowest 25%" (wrong, and answered in Chinese).
+- **Without RAG:** "a below-average pass rate on the CAHSEE" (wrong).
 - **With RAG:** doc 2580 (Action Learning Systems) is ranked first, and the answer is *"below the 50th percentile … (II/USP)"* [1], which is correct.
 
 ### 6. Chinese question about an English page (eval prompt P17, a known limitation)
 
 > 阿拉斯加州公園介紹頁提到，威爾迪茲到費爾班克斯的古道上，哪間旅店在 1909 至 1947 年間接待旅客？
 
-- **Without RAG:** makes up 「費爾班克斯旅店」(Fairbanks Inn).
+- **Without RAG:** makes up a 「費爾班克斯火車站酒店」(Fairbanks Railroad Hotel).
 - **With RAG:** lexical search shares no terms with the English page (doc 4507, Rika's Roadhouse), so it retrieves two unrelated Chinese profile pages. The model then says *"The retrieved documents do not contain the answer."* It does not invent an answer and cite the wrong pages. This is the case the optional vector/hybrid retrievers (F1/F2) are meant to fix.
 
 ### 7. Nothing to retrieve
@@ -192,7 +192,7 @@ A RAG answer takes about 3–4 s once the model is loaded. Retrieval is about 20
 
 ## Known issues and next steps
 
-- **No-RAG answers often come back in Chinese**, even for English questions (examples 4 and 5). The plain system prompt says "Answer in the language of the question", and `qwen2.5:7b` does not follow it reliably. The prompt text is fixed in `PLAN.md`, so changing it needs agreement before B4 produces the graded snapshots. One option is to name the language explicitly.
+- **No-RAG answers in Chinese: fixed on 2026-12-03.** The plain system prompt said only "Answer in the language of the question", and `qwen2.5:7b` answered 7/18 English questions and bare tokens in Chinese. It now adds "Always reply in the same language as the user's message. A message in English, or one that is only a number or a name, is answered in English." That gives 0/18, with the same correctness (1/18). Naming Chinese in the instruction made it worse (14/18). `PLAN.md` and `results/` are updated.
 - **Chinese prompts about English pages** are not found by lexical retrieval: 0/2 hit@5 in `results/retrieval.md`. F1/F2 would address this.
 - **Index SHA differs between Windows and Linux** (`1324c41c…` vs `ac2ba927…`), as the plan expects from lxml. Both builds rank the same locked documents first.
 - **Answers vary slightly between runs** even with temperature 0 and seed 27: two snapshot runs gave different wording for 7 of 36 answers, with the same correctness counts. This is likely GPU numerics in Ollama; `results/snapshots.jsonl` keeps the exact answers that were scored.

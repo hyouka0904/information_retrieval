@@ -29,7 +29,7 @@ python rag_cli.py                      # 互動模式：出現 prompt> 後輸入
 
 - 需要 Python 3.10 以上（測試過 Windows 11 / Python 3.12.2 和 Linux / Python 3.12.14）。
 - **第一次執行會多花約 20 秒，之後就不會**：從壓縮檔還原 `postings.txt` 和其他 index 檔並驗證 SHA-256（約 10 秒），再從 postings 建出 `tf_index.bin`（約 8 秒），程式會在 stderr 印出進度。Ollama 第一次把模型載入 GPU 另需約 25–60 秒。之後每個回答約 3 秒，檢索約 10–50 ms。解壓並還原後約佔 0.5 GB 硬碟空間。
-- 交件前在全新的資料夾和全新的 venv 實測過：解壓、`pip install -r requirements.txt`、`python rag_cli.py 115598063`，兩份插入 token 的網頁排在前 2 名，有 RAG 的回答含有 `AMBER-LYNX-3`；`python -m pytest -q` 104 個測試全部通過。
+- 交件前在全新的資料夾和全新的 venv 實測過：解壓、`pip install -r requirements.txt`、`python rag_cli.py 115598063`，兩份插入 token 的網頁排在前 2 名，有 RAG 的回答含有 `AMBER-LYNX-3`；`python -m pytest -q` 122 個測試全部通過。
 - Ollama 沒開或模型沒下載時，程式只印一行要執行的指令（例如 `Ollama is not running at http://localhost:11434: start it with "ollama serve"`），不會印出 traceback。
 - 不需要網路。HW1 的程式啟動時會嘗試下載 NLTK 的 wordnet 和 omw-1.4，下載不到時會印幾行 `[nltk_data] Error ...`，這是正常的：這份 index 沒有開啟 lemmatization，用不到它們（和 HW2 相同）。
 
@@ -107,7 +107,7 @@ python rag_cli.py --show-prompt 115598063                       # 同時印出�
 
 ```
 === Without RAG ===
-您提供的数字“115598063”本身只是一个数字序列，并没有明确的含义或问题。…
+This appears to be a number. Is there a specific question you have regarding this number?
 
 === With RAG (lexical) ===
 Sources:
@@ -143,6 +143,7 @@ Answer:
 ## 生成：最終 prompt 與引用（鄧存正）
 
 - **最終 prompt**：system 訊息要求只根據編號的文件回答、每個事實標出 `[n]`、文件裡沒有答案時回答 `The retrieved documents do not contain the answer.`、用問題的語言回答。user 訊息是 `Documents:\n[1] <標題> (Document ID# <doc_id>)\n<passage>\n\n[2] …\n\nQuestion: <prompt>`。
+- **沒有 RAG 的 prompt**：system 訊息是 `You are a question-answering assistant. Answer the user's question. Always reply in the same language as the user's message. A message in English, or one that is only a number or a name, is answered in English.`，user 訊息就是使用者的 prompt。最後一句是 B4 之後加的，原因見 Major difficulties。
 - **context 上限**：Ollama 遇到超過 `num_ctx` 的 prompt 會**默默丟掉開頭**，而開頭正是指示所在。所以送出前先把文件部分裁到 `context_char_budget`（16,000 字元）以內：從最後面的 passage 開始丟，保留的最後一段在字的邊界截斷並加上 `…`。
 - **沒有檢索結果**（例如只有 stopword 的 `what is the`）：改用沒有文件的 prompt 回答，並標示 `no relevant documents found; answering without context`。
 - **有／沒有 RAG 的比較**：兩次呼叫用同一個 `ChatModel`、同一組 options（temperature 0、seed 27、num_ctx 8192），只有訊息不同。
@@ -172,7 +173,7 @@ Answer:
 
 - 有 RAG 答對的 15 題，全部都引用了預期的文件。
 - 有 RAG 沒答對的 3 題都是回答「文件裡沒有答案」，**沒有一題答錯**。其中 P17、P18（中文）是預期文件不在前 5 名；P15（換說法）的預期文件排第 1，模型卻判斷文件沒有答案（只放 2 段 passage 時答對）。
-- 沒有 RAG 時，約一半的題目模型會很有把握地答錯（例如 P08 答 Atlanta，正確是 Austell；P06 編出一個秋天的日期），另一半回答不知道。唯一答對的 P14，答案就在題目裡（`in_place_edit` → `in_place_editing`）。
+- 沒有 RAG 時，約一半的題目模型會很有把握地答錯（例如 P08 答 Dalton，正確是 Austell；P06 編出「春分前後」的日期；P17 編出一間 Fairbanks Railroad Hotel），另一半回答不知道。唯一答對的 P14，答案就在題目裡（`in_place_edit` → `in_place_editing`）。
 
 ## Major difficulties
 
@@ -180,7 +181,7 @@ Answer:
 - **插入的事實必須出現在 LLM 看到的 passage 裡**（陳）：`doc_text.tsv` 只保留內文前 2 萬字，passage 又只取 150 字，所以事實插在 `<body>` 一開頭，passage 視窗也會往前退到句首，並用測試確認。
 - **兩台電腦要插入相同的網頁**（陳）：lxml 在 Windows 和 Linux 上抽出的文字略有不同，所以由一台電腦挑選後把 doc id 寫進 lock 檔，另一台只沿用。兩個平台的 postings SHA-256 仍然不同（Windows `1324c41c…`、Linux `ac2ba927…`），但 6 份目標文件的排名完全相同；交件的是 Windows 版。
 - **Ollama 會默默截掉太長的 prompt 開頭**（鄧）：被截掉的是指示，模型就不會引用來源。解法是送出前自己把 passage 裁到上限內，並用測試確認。
-- **沒有 RAG 的回答常用錯語言**（鄧）：雖然 system prompt 要求「用問題的語言回答」，`qwen2.5:7b` 仍有 7/16 個英文問題用中文回答。有 RAG 時英文問題全部用英文回答。`evaluate_answers.py` 會計算這個數字。
+- **沒有 RAG 的回答常用錯語言**（鄧）：原本的 system prompt 只說 `Answer in the language of the question.`，`qwen2.5:7b` 卻有 7/18 題（英文問題和單獨輸入的 token）用中文回答。我們在 18 題上試了三種寫法：「除非用中文問，否則用英文」讓 2 個中文問題改用英文回答；明確寫出「中文問題用繁體中文回答」反而讓 14/18 題用錯語言（提到中文就把英文問題也拉向中文）；最後採用「和使用者訊息同一種語言，英文訊息或只有數字、名稱的訊息用英文回答」，用錯語言降到 0/18，答對題數不變（1/18）。`results/` 是用新的寫法重跑的，`evaluate_answers.py` 會計算這個數字。有 RAG 時英文問題本來就全部用英文回答；2 個中文問題回答的是規定好的英文句子 `The retrieved documents do not contain the answer.`
 - **temperature 0 加固定 seed 仍不完全可重現**（鄧）：同樣設定跑兩次，36 個回答中有 7 個用字不同（推測是 GPU 運算的數值差異），但答對的題數相同。所以交件的評分以 `snapshots.jsonl` 裡實際存下的回答為準。
 - **放進更多 passage 不一定比較好**（鄧）：P15 的答案就在排第 1 的 passage，放 5 段時模型卻回答文件裡沒有答案，放 2 段時答對。我們沒有為了這 18 題去調參數（那等於拿評估集調參），而是把它記錄下來。
 - **中文問英文網頁**：lexical 檢索沒有共同的詞，2 題都找不到。這是方法 1／3（多語 embedding，例如 `bge-m3`）要解決的問題。
@@ -210,4 +211,4 @@ python make_zip.py --pdf    # 先把 README_onepage.md 轉成 README.pdf（需�
 python -m pytest -q
 ```
 
-共 104 個測試。標記 `index` 的需要 `output/` 的 index，標記 `llm` 的需要 Ollama 正在執行，缺少時會自動跳過。包括：特殊 token 的 passage 一定含有 token、prompt 清理、context 裁切、沒有檢索結果時的處理、Ollama 沒開／模型沒下載時的訊息、有 RAG 時特殊 token 的回答含有虛構的事實而沒有 RAG 時沒有、文件無關時模型會說文件裡沒有答案、封裝與還原。
+共 122 個測試。標記 `index` 的需要 `output/` 的 index，標記 `llm` 的需要 Ollama 正在執行，缺少時會自動跳過。包括：特殊 token 的 passage 一定含有 token、prompt 清理、context 裁切、沒有檢索結果時的處理、Ollama 沒開／模型沒下載時的訊息、有 RAG 時特殊 token 的回答含有虛構的事實而沒有 RAG 時沒有、文件無關時模型會說文件裡沒有答案、封裝與還原，以及錯誤輸入（壞掉的 `.jsonl`、不存在的設定檔或輸出資料夾、`-k 0`、空白 prompt）一律只印一行說明。
