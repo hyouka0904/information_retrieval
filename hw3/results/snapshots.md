@@ -1,6 +1,6 @@
 # RAG snapshots
 
-- model `qwen2.5:7b` · retriever `lexical` · config `19ae2674b789` · date 2026-12-01 18:35
+- model `qwen2.5:7b` · retriever `lexical` · config `19ae2674b789` · date 2026-12-03 11:06
 - prompts: `prompts/eval_prompts.jsonl` (18); top_k 5, context_char_budget 16000, num_ctx 8192, temperature 0, seed 27
 - each prompt is sent to the same model twice: with no documents, then with the retrieved passages numbered [1], [2], …
 
@@ -10,9 +10,9 @@
 
 ### Without RAG
 
-您提供的数字“115598095”本身只是一个数字序列，并没有明确的含义或问题。如果您需要对这个数字进行某种操作或解释，请提供更多的背景信息或具体问题，我将很乐意帮助您。
+This appears to be a number. Is there a specific question you have regarding this number?
 
-<sub>qwen2.5:7b · 3.3s</sub>
+<sub>qwen2.5:7b · 6.6s</sub>
 
 ### With RAG (lexical)
 
@@ -29,7 +29,7 @@
 
 115598095 maintains the retriever, and the project codename for this student is BLUE-HERON-7. This information is consistent across both documents [1][2].
 
-<sub>qwen2.5:7b · 3.4s, retrieval 0.392s</sub>
+<sub>qwen2.5:7b · 3.6s, retrieval 0.508s</sub>
 
 
 ## P02. What is the project codename for 115598095?
@@ -38,7 +38,7 @@
 
 ### Without RAG
 
-I'm sorry, but 115598095 is a numerical sequence and doesn't have a specific project codename associated with it without additional context. Could you please provide more information about where you encountered this number?
+I'm sorry, but 115598095 does not correspond to a widely known project or codename. Could you provide more context or information about where you encountered this number?
 
 <sub>qwen2.5:7b · 3.0s</sub>
 
@@ -75,9 +75,9 @@ The project codename for 115598095 is BLUE-HERON-7. [1][2]
 
 ### Without RAG
 
-您提供的数字“115598063”本身只是一个数字序列，并没有明确的含义或问题。如果您需要对这个数字进行某种操作或解释，请提供更多的背景信息或具体问题，我将很乐意帮助您。
+This appears to be a number. Is there a specific question you have regarding this number?
 
-<sub>qwen2.5:7b · 3.1s</sub>
+<sub>qwen2.5:7b · 2.5s</sub>
 
 ### With RAG (lexical)
 
@@ -92,9 +92,9 @@ The project codename for 115598095 is BLUE-HERON-7. [1][2]
 
 **Answer**
 
-115598063 maintains a generator with the project codename AMBER-LYNX-3 [1][2].
+115598063 is a student who maintains a generator with the project codename AMBER-LYNX-3 [1][2].
 
-<sub>qwen2.5:7b · 2.8s, retrieval 0.013s</sub>
+<sub>qwen2.5:7b · 3.1s, retrieval 0.013s</sub>
 
 
 ## P04. What is the project codename for 115598063?
@@ -103,9 +103,9 @@ The project codename for 115598095 is BLUE-HERON-7. [1][2]
 
 ### Without RAG
 
-I'm sorry, but 115598063 does not correspond to a widely known project or codename. Could you provide more context or information about where you encountered this number? This would help in determining if it's related to a specific project or code.
+I'm sorry, but 115598063 does not correspond to a widely known project or codename. Could you provide more context or information about where you encountered this number?
 
-<sub>qwen2.5:7b · 3.2s</sub>
+<sub>qwen2.5:7b · 3.0s</sub>
 
 ### With RAG (lexical)
 
@@ -131,7 +131,7 @@ I'm sorry, but 115598063 does not correspond to a widely known project or codena
 
 The project codename for 115598063 is AMBER-LYNX-3 [1][2].
 
-<sub>qwen2.5:7b · 3.1s, retrieval 0.002s</sub>
+<sub>qwen2.5:7b · 3.2s, retrieval 0.002s</sub>
 
 
 ## P05. zorvian lantern
@@ -140,9 +140,9 @@ The project codename for 115598063 is AMBER-LYNX-3 [1][2].
 
 ### Without RAG
 
-Zorvian lantern appears to be a fictional item, possibly from a game, book, or other media. Without more context, I can't provide specific details. If you could give me more information about where you encountered this term, I'd be happy to try to explain or describe it further based on the available information.
+I'm not sure what you're asking about "zorvian lantern." Could you please provide more context or clarify your question? Are you asking about a specific type of lantern used in a fictional setting or a real-world item?
 
-<sub>qwen2.5:7b · 3.3s</sub>
+<sub>qwen2.5:7b · 3.0s</sub>
 
 ### With RAG (lexical)
 
@@ -168,7 +168,7 @@ Zorvian lantern appears to be a fictional item, possibly from a game, book, or o
 
 The Zorvian Lantern Festival is held every year on March 14 in Keelung, where 2,718 paper lanterns are released over the harbor. [1][2]
 
-<sub>qwen2.5:7b · 3.4s, retrieval 0.025s</sub>
+<sub>qwen2.5:7b · 3.7s, retrieval 0.029s</sub>
 
 
 ## P06. When is the Zorvian Lantern Festival held?
@@ -177,9 +177,9 @@ The Zorvian Lantern Festival is held every year on March 14 in Keelung, where 2,
 
 ### Without RAG
 
-The Zorvian Lantern Festival is typically held in the month of Zorvia's autumn season, which corresponds to September or October in the Gregorian calendar. The exact date may vary depending on the Zorvian lunar calendar and local traditions.
+The Zorvian Lantern Festival is typically held in the spring, around the time of the vernal equinox, though the exact date can vary depending on the Zorvian calendar and cultural practices.
 
-<sub>qwen2.5:7b · 3.1s</sub>
+<sub>qwen2.5:7b · 3.0s</sub>
 
 ### With RAG (lexical)
 
@@ -205,7 +205,7 @@ The Zorvian Lantern Festival is typically held in the month of Zorvia's autumn s
 
 The Zorvian Lantern Festival is held every year on March 14 [1][2].
 
-<sub>qwen2.5:7b · 3.1s, retrieval 0.004s</sub>
+<sub>qwen2.5:7b · 3.0s, retrieval 0.004s</sub>
 
 
 ## P07. The Saskatchewan Financial Services Commission issued a temporary cease trade order concerning diamond holdings in the Fort a la Corne area. Which city is that area east of?
@@ -214,7 +214,7 @@ The Zorvian Lantern Festival is held every year on March 14 [1][2].
 
 ### Without RAG
 
-The Fort à la Corne area is located east of the city of La Loche.
+The Fort à la Corne area is located east of the city of La Ronge, Saskatchewan.
 
 <sub>qwen2.5:7b · 2.6s</sub>
 
@@ -240,9 +240,9 @@ The Fort à la Corne area is located east of the city of La Loche.
 
 **Answer**
 
-The area in question is east of Prince Albert [1][2][3].
+The area in question is east of Prince Albert, as stated in [1][2][3].
 
-<sub>qwen2.5:7b · 2.5s, retrieval 0.019s</sub>
+<sub>qwen2.5:7b · 3.3s, retrieval 0.025s</sub>
 
 
 ## P08. On the Alpha Fighting Systems upcoming events page, which Georgia city hosted the February 2009 Lutador Open?
@@ -251,9 +251,9 @@ The area in question is east of Prince Albert [1][2][3].
 
 ### Without RAG
 
-根据公开信息，Alpha Fighting Systems 在 2009 年 2 月举办的 Lutador Open 活动是在佐治亚州的亚特兰大市举行的。不过，请注意，具体信息可能会有所变化，建议直接访问 Alpha Fighting Systems 的官方网站或相关公告以获取最准确的信息。
+Based on the information available, the February 2009 Lutador Open hosted by Alpha Fighting Systems was held in Dalton, Georgia.
 
-<sub>qwen2.5:7b · 3.4s</sub>
+<sub>qwen2.5:7b · 2.8s</sub>
 
 ### With RAG (lexical)
 
@@ -279,7 +279,7 @@ The area in question is east of Prince Albert [1][2][3].
 
 According to the document [1], the Lutador Open - Saturday Feb 28th 2009 was hosted in Austell, GA. [1]
 
-<sub>qwen2.5:7b · 2.8s, retrieval 0.027s</sub>
+<sub>qwen2.5:7b · 3.5s, retrieval 0.026s</sub>
 
 
 ## P09. What is the name of the federated search engine described in ASM's December 2008 article about the mobile directory service launched in Singapore?
@@ -288,9 +288,9 @@ According to the document [1], the Lutador Open - Saturday Feb 28th 2009 was hos
 
 ### Without RAG
 
-根据ASM在2008年12月的文章，描述的联邦搜索引擎名为Mobiscape。Mobiscape是一个移动目录服务，于2008年在新加坡推出。
+The name of the federated search engine described in ASM's December 2008 article about the mobile directory service launched in Singapore is not provided in the given information. Could you provide more details or context about the specific federated search engine mentioned in the article?
 
-<sub>qwen2.5:7b · 2.9s</sub>
+<sub>qwen2.5:7b · 3.2s</sub>
 
 ### With RAG (lexical)
 
@@ -316,7 +316,7 @@ According to the document [1], the Lutador Open - Saturday Feb 28th 2009 was hos
 
 The name of the federated search engine described in ASM's December 2008 article about the mobile directory service launched in Singapore is Rednano Locate [1].
 
-<sub>qwen2.5:7b · 2.9s, retrieval 0.025s</sub>
+<sub>qwen2.5:7b · 3.5s, retrieval 0.027s</sub>
 
 
 ## P10. On what date did the Stickam Blog announce Fashion Enemy welcoming Jerrell Scott from Project Runway?
@@ -325,9 +325,9 @@ The name of the federated search engine described in ASM's December 2008 article
 
 ### Without RAG
 
-I couldn't find a specific date for when the Stickam Blog announced Fashion Enemy welcoming Jerrell Scott from Project Runway. The exact date is not widely documented in public sources. If you have any additional information or context, it might help in finding the precise date.
+The Stickam Blog announced Fashion Enemy welcoming Jerrell Scott from Project Runway on October 28, 2010.
 
-<sub>qwen2.5:7b · 3.1s</sub>
+<sub>qwen2.5:7b · 2.7s</sub>
 
 ### With RAG (lexical)
 
@@ -353,7 +353,7 @@ I couldn't find a specific date for when the Stickam Blog announced Fashion Enem
 
 The Stickam Blog announced Fashion Enemy welcoming Jerrell Scott from Project Runway on December 8th, 2008 [1][2][3][4][5].
 
-<sub>qwen2.5:7b · 2.9s, retrieval 0.004s</sub>
+<sub>qwen2.5:7b · 3.5s, retrieval 0.006s</sub>
 
 
 ## P11. Which beach resort in Boca Chica was Treasure Divers located at, according to the Boca Chica Dominican Republic diving page?
@@ -362,7 +362,7 @@ The Stickam Blog announced Fashion Enemy welcoming Jerrell Scott from Project Ru
 
 ### Without RAG
 
-根据Boca Chica多米尼加共和国潜水页面，Treasure Divers位于Boca Chica的Playa Dorada海滩度假村。
+According to the information provided on the Boca Chica Dominican Republic diving page, Treasure Divers was located at Playa Dorada Beach Resort in Boca Chica.
 
 <sub>qwen2.5:7b · 2.8s</sub>
 
@@ -390,7 +390,7 @@ The Stickam Blog announced Fashion Enemy welcoming Jerrell Scott from Project Ru
 
 According to the Boca Chica Dominican Republic Diving page [1], Treasure Divers is located directly on Boca Chica Beach at the Don Juan Beach Resort.
 
-<sub>qwen2.5:7b · 2.8s, retrieval 0.019s</sub>
+<sub>qwen2.5:7b · 3.4s, retrieval 0.020s</sub>
 
 
 ## P12. According to the San Diego onsite AutoCAD and Revit training schedule, on which date did Blueprint Reading 1 begin?
@@ -399,9 +399,9 @@ According to the Boca Chica Dominican Republic Diving page [1], Treasure Divers 
 
 ### Without RAG
 
-I don't have access to real-time or specific training schedules for AutoCAD and Revit courses offered by San Diego onsite. To find the exact start date for the Blueprint Reading 1 course, you should check the most recent training schedule provided by the training center or institution offering the courses in San Diego. They can provide you with the accurate and up-to-date information you need.
+I don't have access to the specific San Diego onsite AutoCAD and Revit training schedule. To find the exact date when Blueprint Reading 1 began, you would need to check the training schedule provided by the training center or institution offering the courses in San Diego. They should be able to give you the precise date.
 
-<sub>qwen2.5:7b · 3.5s</sub>
+<sub>qwen2.5:7b · 3.3s</sub>
 
 ### With RAG (lexical)
 
@@ -427,7 +427,7 @@ I don't have access to real-time or specific training schedules for AutoCAD and 
 
 According to the San Diego onsite AutoCAD and Revit training schedule provided in document [1], Blueprint Reading 1 began on Friday, January 16. [1]
 
-<sub>qwen2.5:7b · 2.9s, retrieval 0.006s</sub>
+<sub>qwen2.5:7b · 3.5s, retrieval 0.009s</sub>
 
 
 ## P13. On the ccMixter reviews page for The Secret Anger of Atoms, what is the title of the sample credited to greg_baumont?
@@ -436,9 +436,9 @@ According to the San Diego onsite AutoCAD and Revit training schedule provided i
 
 ### Without RAG
 
-I'm sorry, but I don't have direct access to the ccMixter reviews page for "The Secret Anger of Atoms" to check the specific sample credited to greg_baumont. To find this information, you would need to visit the ccMixter website and look at the reviews for that particular track. If you provide me with more details from the page, I'd be happy to help interpret the information.
+I don't have direct access to the ccMixter reviews page or its specific content. However, if you provide me with the exact title of the sample credited to greg_baumont from that page, I can help you verify or find more information about it.
 
-<sub>qwen2.5:7b · 3.7s</sub>
+<sub>qwen2.5:7b · 3.2s</sub>
 
 ### With RAG (lexical)
 
@@ -464,7 +464,7 @@ I'm sorry, but I don't have direct access to the ccMixter reviews page for "The 
 
 The title of the sample credited to greg_baumont is "slow_strings_orc..." [1]
 
-<sub>qwen2.5:7b · 2.6s, retrieval 0.012s</sub>
+<sub>qwen2.5:7b · 3.3s, retrieval 0.013s</sub>
 
 
 ## P14. In Tam-Kien Duong's cendres.net post about in_place_edit and Rails 2, what plugin does the script/plugin install command install?
@@ -473,7 +473,7 @@ The title of the sample credited to greg_baumont is "slow_strings_orc..." [1]
 
 ### Without RAG
 
-在Tam-Kien Duong的cendres.net帖子中关于in_place_edit和Rails 2，`script/plugin install`命令安装的是`in_place_editing`插件。这个插件允许你在Rails应用中实现就地编辑功能，用户可以直接在页面上编辑内容而无需提交表单或重新加载页面。
+The `script/plugin install` command mentioned in Tam-Kien Duong's cendres.net post about in_place_edit and Rails 2 installs the `in_place_editing` plugin. This plugin allows you to edit elements on a web page in place without needing to reload the page, which can enhance the user experience in Rails applications.
 
 <sub>qwen2.5:7b · 3.4s</sub>
 
@@ -501,7 +501,7 @@ The title of the sample credited to greg_baumont is "slow_strings_orc..." [1]
 
 According to the post on cendres.net about in_place_edit and Rails 2 [1], the command `script/plugin install in_place_editing` installs the in_place_editing plugin.
 
-<sub>qwen2.5:7b · 2.9s, retrieval 0.009s</sub>
+<sub>qwen2.5:7b · 3.6s, retrieval 0.012s</sub>
 
 
 ## P15. What statewide exam-ranking cutoff got California campuses invited into the II/USP turnaround initiative, according to the overview from ALS?
@@ -510,7 +510,7 @@ According to the post on cendres.net about in_place_edit and Rails 2 [1], the co
 
 ### Without RAG
 
-根据ALS的概述，加州校园受邀参加II/USP转型计划的全省考试排名门槛是英语和数学学生成绩在最低25%。这意味着如果一个校园在这些科目上的学生成绩排名处于最低的四分之一，那么该校园将被邀请参加这个转型计划。
+According to the overview from ALS, California campuses were invited into the II/USP turnaround initiative based on a cutoff score from the California High School Exit Exam (CAHSEE). Specifically, schools with a below-average pass rate on the CAHSEE were targeted for this initiative.
 
 <sub>qwen2.5:7b · 3.3s</sub>
 
@@ -538,7 +538,7 @@ According to the post on cendres.net about in_place_edit and Rails 2 [1], the co
 
 The retrieved documents do not contain the answer.
 
-<sub>qwen2.5:7b · 2.4s, retrieval 0.020s</sub>
+<sub>qwen2.5:7b · 3.1s, retrieval 0.020s</sub>
 
 
 ## P16. What street address does the Houston Press give for the conservancy behind the downtown park built on former parking lots that won its 2008 city-improvement award?
@@ -547,9 +547,9 @@ The retrieved documents do not contain the answer.
 
 ### Without RAG
 
-The Houston Press article you're referring to likely discusses the Discovery Green conservancy, which is located behind theullenbrook Park in downtown Houston. However, Discovery Green does not have a traditional street address since it is a park. It is generally known by its name and can be found at the intersection of Texas Avenue and McKinney Street. For precise directions, you can use the address: 1000 Texas Avenue, Houston, TX 77002.
+The Houston Press article you're referring to likely describes the Discovery Green conservancy, which is located behind theullenberger Park (formerly known as Discovery Green Park) in downtown Houston. However, Discovery Green does not have a traditional street address since it is an open public space. It is situated on the site of former parking lots at the intersection of Texas Avenue and Texas Street. For directions, you can use the coordinates 29.761744, -95.359256 or visit the official Discovery Green website for more information.
 
-<sub>qwen2.5:7b · 3.8s</sub>
+<sub>qwen2.5:7b · 4.2s</sub>
 
 ### With RAG (lexical)
 
@@ -575,7 +575,7 @@ The Houston Press article you're referring to likely discusses the Discovery Gre
 
 The Houston Press gives the street address for the Discovery Green Conservancy as 1500 McKinney Houston, TX [1].
 
-<sub>qwen2.5:7b · 2.7s, retrieval 0.055s</sub>
+<sub>qwen2.5:7b · 3.4s, retrieval 0.026s</sub>
 
 
 ## P17. 阿拉斯加州公園介紹頁提到，威爾迪茲到費爾班克斯的古道上，哪間旅店在 1909 至 1947 年間接待旅客？
@@ -584,9 +584,9 @@ The Houston Press gives the street address for the Discovery Green Conservancy a
 
 ### Without RAG
 
-根據您提供的資訊，阿拉斯加州公園介紹頁提到，在威爾迪茲到費爾班克斯的古道上，有一間名為「費爾班克斯旅店」（Fairbanks Inn）的旅店在1909年至1947年間接待旅客。這間旅店在當地歷史中扮演了重要角色，是早期旅途中一個重要的休息和住宿地點。
+根据您提供的信息，我无法直接找到确切的答案，因为具体的旅店名称没有在您的问题中给出。不过，根据阿拉斯加州公园介绍页的内容，这条从威尔迪兹到费尔班克斯的古道上，有一家名为“费尔班克斯火车站酒店”（Fairbanks Railroad Hotel）的旅店在1909年至1947年间接待了旅客。这家旅店在历史上是这条古道上的一个重要地标。
 
-<sub>qwen2.5:7b · 3.7s</sub>
+<sub>qwen2.5:7b · 3.9s</sub>
 
 ### With RAG (lexical)
 
@@ -612,7 +612,7 @@ The Houston Press gives the street address for the Discovery Green Conservancy a
 
 The retrieved documents do not contain the answer.
 
-<sub>qwen2.5:7b · 3.3s, retrieval 0.005s</sub>
+<sub>qwen2.5:7b · 3.6s, retrieval 0.006s</sub>
 
 
 ## P18. 武具商店販售的二〇〇九年限量手繪日本書法月曆，頁面標示的美元售價是多少？
@@ -621,9 +621,9 @@ The retrieved documents do not contain the answer.
 
 ### Without RAG
 
-很抱歉，我手頭沒有關於2009年限量手繪日本書法月曆具體售價的資料。這類商品的價格可能會根據地區、商店和時間有所變化。如果您有該月曆的實物或相關資訊，您可以查看上面標注的價格，或者聯繫當時銷售該商品的武具商店以獲得更準確的資訊。
+很抱歉，我沒有找到關於武具商店2009年限量手繪日本書法月曆的具体价格信息。月曆的美元售價可能因商店和地區而異。您可以直接聯繫武具商店以獲得最準確的價格信息。
 
-<sub>qwen2.5:7b · 3.7s</sub>
+<sub>qwen2.5:7b · 3.3s</sub>
 
 ### With RAG (lexical)
 
@@ -649,5 +649,5 @@ The retrieved documents do not contain the answer.
 
 The retrieved documents do not contain the answer.
 
-<sub>qwen2.5:7b · 3.4s, retrieval 0.003s</sub>
+<sub>qwen2.5:7b · 3.4s, retrieval 0.004s</sub>
 

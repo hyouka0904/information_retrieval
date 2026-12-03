@@ -61,3 +61,11 @@ def test_format_sources_highlights_whole_words_only():
 
 def test_format_sources_empty():
     assert format_sources([]) == "(no documents retrieved)"
+
+
+def test_plain_system_names_english_default():
+    # qwen2.5:7b answered 7/18 no-RAG prompts (English questions, bare tokens) in Chinese under the bare
+    # "Answer in the language of the question"; naming the English default brought it to 0/18 (PLAN.md, B2).
+    assert PLAIN_SYSTEM == ("You are a question-answering assistant. Answer the user's question. Always reply in the "
+                            "same language as the user's message. A message in English, or one that is only a number "
+                            "or a name, is answered in English.")

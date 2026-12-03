@@ -17,8 +17,11 @@ RAG_SYSTEM = ("You are a question-answering assistant. Answer the user's questio
               "below, which come from the ClueWeb09 web collection. Cite every fact with its document number in "
               "brackets, like [1] or [2][3]. If the documents do not contain the answer, say \"The retrieved "
               "documents do not contain the answer.\" Answer in the language of the question.")
+# The bare "Answer in the language of the question" left 7/18 English or bare-token prompts answered in Chinese;
+# naming the English default fixed all 18 (mentioning Chinese instead pulled English answers into Chinese).
 PLAIN_SYSTEM = ("You are a question-answering assistant. Answer the user's question. "
-                "Answer in the language of the question.")
+                "Always reply in the same language as the user's message. "
+                "A message in English, or one that is only a number or a name, is answered in English.")
 
 SEP = "\n\n"
 CUT = " …"

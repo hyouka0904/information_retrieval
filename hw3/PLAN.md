@@ -317,7 +317,8 @@ class StaticRetriever:          # fixed passages; for tests and for track B befo
 System prompts (exact text):
 
 - RAG: `You are a question-answering assistant. Answer the user's question using only the numbered documents below, which come from the ClueWeb09 web collection. Cite every fact with its document number in brackets, like [1] or [2][3]. If the documents do not contain the answer, say "The retrieved documents do not contain the answer." Answer in the language of the question.`
-- Plain: `You are a question-answering assistant. Answer the user's question. Answer in the language of the question.`
+- Plain: `You are a question-answering assistant. Answer the user's question. Always reply in the same language as the user's message. A message in English, or one that is only a number or a name, is answered in English.`
+  (Changed on 2026-12-03 after B4. The first wording, `... Answer in the language of the question.`, left 7/18 no-RAG answers in Chinese for English questions and bare tokens. Naming the English default brought that to 0/18 with the same correctness, 1/18. A version that named Chinese made it worse, 14/18. The RAG prompt is unchanged.)
 - RAG user message: `Documents:\n[1] <title> (Document ID# <doc_id>)\n<text>\n\n[2] ...\n\nQuestion: <prompt>`
 
 - [ ] **Step 1: Write the failing tests** (`StaticRetriever` + a fake `ChatModel` that records calls):
