@@ -31,6 +31,9 @@ def _ollama_up(host: str) -> bool:
 def pytest_collection_modifyitems(config, items):
     c = load_config()
     have_index = os.path.exists(os.path.join(c["index_dir"], "meta.json"))
+    if have_index:                          # an unzipped submission: restore the .xz tables once
+        from rag.packing import ensure_unpacked
+        ensure_unpacked(c["index_dir"])
     have_llm = any("llm" in it.keywords for it in items) and _ollama_up(c["llm"]["host"])
     for it in items:
         if "index" in it.keywords and not have_index:
