@@ -20,6 +20,8 @@ import re
 import sys
 from typing import Dict, List, Optional
 
+# Put this script's folder on sys.path so `import rag` works under
+# `python -I` / `-P` or when this file is imported by another script.
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
@@ -43,6 +45,7 @@ def load_records(path: str) -> List[dict]:
 
 
 def is_correct(response: str, expected: List[str]) -> bool:
+    """Correct if the answer contains substring(s) from expected_answer. May be a partial match."""
     text = response.casefold()
     return any(e.casefold() in text for e in expected)
 

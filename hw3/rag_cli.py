@@ -1,11 +1,10 @@
-"""HW3 RAG command line: answer a prompt with and without retrieval-augmented generation.
+"""HW3 RAG command line: answer a prompt with and without RAG.
 
     python rag_cli.py                                   # interactive: prompt> ... (exit / quit / Ctrl-Z ends)
     python rag_cli.py "What is the project codename for 115598063?"
     python rag_cli.py -f prompts.txt -o out.md          # batch: one prompt per line, or a .jsonl with "prompt"
 
-By default every answer is shown twice, from the same model with the same settings:
-=== Without RAG === and === With RAG (<retriever>) === (sources in the slide-9 form, then the answer).
+By default every answer is shown twice, from the same model and settings: Without RAG / With RAG (<retriever>).
 Settings and timings go to stderr; results go to stdout or -o.
 
 Owner: 鄧存正 (Track B, Task B3).
@@ -17,10 +16,13 @@ import os
 import sys
 from typing import List, Optional, Tuple
 
+# Put this script's folder on sys.path so `import rag` works under
+# `python -I` / `-P` or when this file is imported by another script.
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+# Must import after the sys.path change above (hence suppress the E402 warning).
 from rag.config import load_config  # noqa: E402
 from rag.pipeline import RagAnswer, RagPipeline  # noqa: E402
 from rag.prompting import format_sources, format_sources_md  # noqa: E402
@@ -84,7 +86,7 @@ def read_prompts(path: str) -> List[Tuple[str, str]]:
     out = []
     name = os.path.basename(path)
     try:
-        with open(path, encoding="utf-8-sig") as f:
+        with open(path, encoding="utf-8-sig") as f:     # BOM tolerated
             lines = f.read().splitlines()
     except OSError as e:
         raise CliError(f"cannot read {path}: {e.strerror or e}") from None
@@ -181,6 +183,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     except (OSError, ValueError) as e:
         print(f"cannot load config: {e}", file=sys.stderr)
         return 2
+
     if args.retriever:
         cfg["retriever"] = args.retriever
     if args.top_k is not None:

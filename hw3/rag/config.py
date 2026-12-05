@@ -29,7 +29,7 @@ LLM_BACKEND_NAMES = ("ollama",)
 def _merge(base: dict, over: dict) -> dict:
     out = copy.deepcopy(base)
     for k, v in over.items():
-        if k.startswith("_"):          # "_comment" keys
+        if k.startswith("_"):          # "_comment" keys are ignored
             continue
         if isinstance(v, dict) and isinstance(out.get(k), dict):
             out[k] = _merge(out[k], v)
@@ -49,6 +49,7 @@ def load_config(path: Optional[str] = None, overrides: Optional[dict] = None) ->
         with open(path, encoding="utf-8") as f:
             user = json.load(f)
     cfg = _merge(DEFAULTS, user)
+
     if overrides:
         cfg = _merge(cfg, overrides)
     if cfg["llm"]["backend"] not in LLM_BACKEND_NAMES:

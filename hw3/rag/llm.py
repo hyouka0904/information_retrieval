@@ -1,8 +1,8 @@
 """Ollama backend: chat (ChatModel), embeddings (Embedder) and a readiness check.
 
-Talks to the Ollama HTTP API with the standard library only (no LangChain). Settings come from
-rag_config.json: `llm.*` for chat, `vector.embed_model` / `vector.query_prefix` / `vector.doc_prefix`
-for embeddings. Every failure the user can fix is raised as LLMUnavailable with a one-line message.
+Talks to the Ollama HTTP API with the standard library only (no LangChain). Settings come from rag_config.json:
+`llm.*` for chat, `vector.embed_model` / `vector.query_prefix` / `vector.doc_prefix` for embeddings.
+Every failure the user can fix is raised as LLMUnavailable with a one-line message.
 
 Owner: 鄧存正 (Track B, Task B1).
 """
@@ -47,6 +47,7 @@ class OllamaClient:
         data = json.dumps(body).encode("utf-8") if body is not None else None
         req = urllib.request.Request(url, data=data, method="POST" if data else "GET",
                                      headers={"Content-Type": "application/json"})
+
         try:
             with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
                 return json.loads(resp.read().decode("utf-8"))
@@ -89,7 +90,7 @@ class OllamaClient:
             body["think"] = self.think
         out = self._request("/api/chat", body, model=self.model)
         text = out.get("message", {}).get("content", "")
-        return _THINK.sub("", text).strip()
+        return _THINK.sub("", text).strip()     # remove any <think>...</think>
 
     # ---------- Embedder ----------
 
@@ -97,12 +98,14 @@ class OllamaClient:
         """float32 rows, L2-normalized, in input order. `kind` picks the query/document prefix."""
         if kind not in self.prefixes:
             raise ValueError(f"kind must be 'query' or 'document', not {kind!r}")
+
         prefix = self.prefixes[kind]
         rows = []
         for i in range(0, len(texts), EMBED_BATCH):
             batch = [prefix + t for t in texts[i:i + EMBED_BATCH]]
             out = self._request("/api/embed", {"model": self.embed_model, "input": batch}, model=self.embed_model)
             rows.extend(out["embeddings"])
+
         if not rows:
             return np.zeros((0, 0), dtype=np.float32)
         vecs = np.asarray(rows, dtype=np.float32)

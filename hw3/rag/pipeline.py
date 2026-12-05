@@ -1,4 +1,4 @@
-"""RAG pipeline: retrieve -> formulate the final prompt -> call the LLM, with or without retrieval.
+"""RAG pipeline: retrieve -> form the final prompt -> call LLM, with or without retrieval.
 
     pipe = RagPipeline(load_config())
     without, with_rag = pipe.compare("What is the project codename for 115598063?")
@@ -42,7 +42,7 @@ class RagPipeline:
 
     @property
     def retriever(self) -> Retriever:
-        if self._retriever is None:
+        if self._retriever is None:     # lazy construction so a no-RAG answer never opens the index
             self._retriever = make_retriever(self.cfg["retriever"], self.cfg)
         return self._retriever
 
@@ -63,6 +63,7 @@ class RagPipeline:
         passages: List[Passage] = []
         note = ""
         mode = "none"
+
         if use_rag:
             mode = self.retriever.name
             hits = self.retriever.search(prompt, int(self.cfg["top_k"]))
@@ -73,17 +74,17 @@ class RagPipeline:
         if passages:
             messages = build_messages(prompt, passages, int(self.cfg["context_char_budget"]))
         else:
-            messages = plain_messages(prompt)
+            messages = plain_messages(prompt)       # graceful degradation
         response = llm.chat(messages)
         return RagAnswer(prompt=prompt, mode=mode, passages=passages, messages=messages, response=response,
                          seconds=time.perf_counter() - t0, note=note, retrieve_seconds=t_ret,
                          model=getattr(llm, "model", ""))
 
     def compare(self, prompt: str) -> Tuple[RagAnswer, RagAnswer]:
-        """(without RAG, with RAG): same model, same options; only the messages differ."""
+        """(without RAG, with RAG): same model and options; only the messages differ."""
         return self.answer(prompt, use_rag=False), self.answer(prompt, use_rag=True)
 
     def close(self) -> None:
         close = getattr(self._retriever, "close", None)
         if close:
-            close()
+            close()     # release index handles, if any

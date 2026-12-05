@@ -1,9 +1,9 @@
 """Final prompt formulation and source formatting.
 
-build_messages() numbers the retrieved passages [1], [2], ... so the LLM can cite them, and keeps the documents part
-within `context_char_budget`. Ollama silently drops the *start* of a prompt that is longer than num_ctx, which is
-where the instructions are, so passages are trimmed here instead: dropped from the end, the last kept one cut at a
-word boundary. format_sources() prints what was sent in the slide-9 form `Document ID# <doc_id> ...`.
+build_messages() numbers the retrieved passages [1], [2], ... so the LLM can cite them, and keeps the documents
+within `context_char_budget`. Ollama silently drops the start of a prompt longer than num_ctx (the instructions),
+so passages are trimmed here instead: dropped from the end, the last kept one cut at a word boundary.
+format_sources() prints what was sent in the slide-9 form `Document ID# <doc_id> ...`.
 
 Owner: 鄧存正 (Track B, Task B2).
 """
@@ -17,7 +17,7 @@ RAG_SYSTEM = ("You are a question-answering assistant. Answer the user's questio
               "below, which come from the ClueWeb09 web collection. Cite every fact with its document number in "
               "brackets, like [1] or [2][3]. If the documents do not contain the answer, say \"The retrieved "
               "documents do not contain the answer.\" Answer in the language of the question.")
-# The bare "Answer in the language of the question" left 7/18 English or bare-token prompts answered in Chinese;
+# UPDATED: "Answer in the language of the question" left 7/18 English or bare-token prompts answered in Chinese;
 # naming the English default fixed all 18 (mentioning Chinese instead pulled English answers into Chinese).
 PLAIN_SYSTEM = ("You are a question-answering assistant. Answer the user's question. "
                 "Always reply in the same language as the user's message. "
@@ -48,10 +48,12 @@ def fit_passages(passages: List[Passage], char_budget: int) -> List[Passage]:
     for i, p in enumerate(passages, 1):
         sep = len(SEP) if kept else 0
         head = len(_header(i, p))
+
         if used + sep + head + len(p.text) <= char_budget:
             kept.append(p)
             used += sep + head + len(p.text)
             continue
+
         room = char_budget - used - sep - head
         if room >= MIN_CUT_TEXT:
             kept.append(dataclasses.replace(p, text=_cut_words(p.text, room)))
@@ -70,11 +72,12 @@ def build_messages(prompt: str, passages: List[Passage], char_budget: int) -> Li
 
 
 def plain_messages(prompt: str) -> List[dict]:
+    """Msgs without RAG."""
     return [{"role": "system", "content": PLAIN_SYSTEM}, {"role": "user", "content": prompt}]
 
 
 def highlight(text: str, words) -> str:
-    """Mark whole-word occurrences of `words` as **word** (longest first, so phrases win over their parts)."""
+    """Mark whole-word matches of `words` in `text` as **word** (longest first, so phrases win over their parts)."""
     words = sorted({w for w in words if w}, key=len, reverse=True)
     if not words:
         return text
@@ -83,7 +86,7 @@ def highlight(text: str, words) -> str:
 
 
 def format_sources(passages: List[Passage]) -> str:
-    """Slide-9 source list: `Document ID# <doc_id> (<trec_id>) <url>  [n]`, the title, then the marked excerpt."""
+    """Source list: `Document ID# <doc_id> (<trec_id>) <url>  [n]`, the title, then the marked excerpt."""
     if not passages:
         return "(no documents retrieved)"
     blocks = []

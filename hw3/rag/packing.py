@@ -1,9 +1,9 @@
 """xz-packed index tables for the 64 MB submission: pack (make_zip.py) and restore on first use.
 
-The zip carries output/<name>.xz for the big tables (doc_text.tsv alone is 145 MB) and output/packed.json with each
-original's size and SHA-256. ensure_unpacked() restores every missing table, verifies it and only then gives it its
-final name, so a broken restore never leaves a half-written file. postings.txt is not handled here: HW2's
-pack_index.py ships it as postings.delta.xz and IndexReader restores it by itself.
+The zip carries output/<name>.xz for big tables and output/packed.json with each original's size and SHA-256.
+ensure_unpacked() restores every missing table, verifies it and only then gives it its final name,
+so a broken restore never leaves a half-written file. postings.txt is handled by HW2's pack_index.py which
+ships it as postings.delta.xz and IndexReader restores it.
 
     python -m rag.packing                 # restore now (rag_cli.py, run_snapshots.py and the tests also do it)
 
@@ -40,6 +40,7 @@ def pack_tables(src_dir: str, names: Iterable[str], out_dir: str, preset: int = 
     if os.path.exists(man_path):
         with open(man_path, encoding="utf-8") as f:
             old = json.load(f)
+
     manifest = {}
     for name in names:
         src = os.path.join(src_dir, name)
@@ -50,6 +51,7 @@ def pack_tables(src_dir: str, names: Iterable[str], out_dir: str, preset: int = 
                 and prev.get("xz_bytes") == os.path.getsize(dst):
             manifest[name] = prev
             continue
+
         t0 = time.time()
         tmp = dst + ".tmp"
         with open(src, "rb") as fin, lzma.open(tmp, "wb", preset=preset) as fout:

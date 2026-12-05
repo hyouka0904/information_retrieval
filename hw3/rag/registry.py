@@ -6,8 +6,8 @@ import importlib
 from typing import List
 
 RETRIEVERS = {"lexical": "rag.lexical:LexicalRetriever",
-              "vector": "rag.vector:VectorRetriever",
-              "hybrid": "rag.hybrid:HybridRetriever"}
+              "vector": "rag.vector:VectorRetriever",       # not built yet
+              "hybrid": "rag.hybrid:HybridRetriever"}       # not built yet
 LLM_BACKENDS = {"ollama": "rag.llm:OllamaClient"}
 
 

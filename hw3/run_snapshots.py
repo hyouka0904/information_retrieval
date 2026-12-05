@@ -4,7 +4,7 @@
     python run_snapshots.py --model llama3.1:8b -o results/snapshots_llama.md
     python run_snapshots.py --retriever hybrid                # once F2 exists
 
-snapshots.md is what goes into the submission (slide 10: "snapshots of prompts and responses"). snapshots.jsonl holds
+snapshots.md is what goes into the submission (slide: "snapshots of prompts and responses"). snapshots.jsonl holds
 the same answers for evaluate_answers.py, so they are scored without calling the LLM again. The header records the
 model, retriever, a hash of the answer-affecting settings and the date, so two runs can be told apart.
 
@@ -19,6 +19,8 @@ import os
 import sys
 from typing import List, Optional
 
+# Put this script's folder on sys.path so `import rag` works under
+# `python -I` / `-P` or when this file is imported by another script.
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
