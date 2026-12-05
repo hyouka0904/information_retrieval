@@ -2,3 +2,4 @@ output/
 *.warc.gz
 .venv/
 __pycache__/
+dist/

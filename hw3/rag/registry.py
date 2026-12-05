@@ -6,8 +6,8 @@ import importlib
 from typing import List
 
 RETRIEVERS = {"lexical": "rag.lexical:LexicalRetriever",
-              "vector": "rag.vector:VectorRetriever",
-              "hybrid": "rag.hybrid:HybridRetriever"}
+              "vector": "rag.vector:VectorRetriever",       # not built yet
+              "hybrid": "rag.hybrid:HybridRetriever"}       # not built yet
 LLM_BACKENDS = {"ollama": "rag.llm:OllamaClient"}
 
 
@@ -25,7 +25,10 @@ def _load(spec: str):
 def make_retriever(name: str, cfg: dict):
     if name not in RETRIEVERS:
         raise ValueError(f"unknown retriever {name!r}; choose from {', '.join(RETRIEVERS)}")
-    return _load(RETRIEVERS[name])(cfg)
+    cls = _load(RETRIEVERS[name])
+    from rag.packing import ensure_unpacked     # an unzipped submission ships the big tables as .xz
+    ensure_unpacked(cfg["index_dir"])
+    return cls(cfg)
 
 
 def make_llm(cfg: dict):
