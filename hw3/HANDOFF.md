@@ -131,3 +131,9 @@
 - 已完成：確認 A-line 已包含在 B-line 的歷史內，合併無衝突。
 - 測試：從 repo 根目錄執行 `hw3/.venv/bin/python -m pytest -q -m index -rs hw3`，3 通過、1 跳過（Ollama 未啟動）。先前完整 Linux ZIP 還原與 18 題檢索結果見上一節。
 - 未完成與下一步：真實 Ollama 生成及正式交件 ZIP 未在本次合併重測。合併後核對遠端 `master` 提交及 `hw3/` 檔案範圍。
+
+## 助教規格專案說明
+
+- 目標與已完成：新增 `hw3/PROJECT_REPORT.md`。依 `PLAN.md` 裡的投影片第 10 頁要求，參考一頁說明、評估結果及 A/B 線提交歷史，涵蓋主要功能、實作難點與解法、執行需求、組員分工。
+- 驗證與決策：以 Python `len(Path("PROJECT_REPORT.md").read_text())` 驗證低於 2,000 字元，並用 `git diff --check` 檢查格式。報告分別標示正式答題快照與本次 Linux 封裝驗證的結果。
+- 未完成與下一步：本次交付的文字稿可直接使用。正式交件包與 Ollama 驗證狀態沿用前節紀錄。
