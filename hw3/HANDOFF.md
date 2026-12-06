@@ -95,3 +95,18 @@
 - `.venv/bin/python rebuild_index.py --from check` 再驗證六項排名通過，回報缺少 `canonical_index.json`。目前執行環境是 Linux。未在專案的 GitHub 分支或本機找到 Windows 基準。
 - Windows 基準待補：在 Windows 使用同份 A-line 原始 WARC 與 lock，從 `hw3/` 執行 `python rebuild_index.py --canonical`。取得該次產出的 `hw3/canonical_index.json` 後，在 Linux 執行 `python rebuild_index.py --from check` 並核對完整 `postings_sha256`。
 - 已核對 18 題、18 份來源文件的答案證據。`.venv/bin/python -m pytest -q -rs` → 45 passed（80.17 秒），含正式題集格式與真實索引測試。
+
+## 2026-12-06｜B 線交付審查
+
+- 目標：審查 B-line 交付與 A 線整合，通過後才撰寫兩千字元內的架構報告。
+- 已完成：檢視 B-line `2af560a` 相對於 A-line `3afbda8` 的 13 筆提交與文件。B 線已將 Windows 基準放在 `canonical_index.json`（`fa92e95`），postings SHA-256 為 `1324c41cea54440909c0429440f322d5f332e82c839b983c29e82ab79b6e2f21`，與前次 Linux 實測值不同，符合計畫允許的跨平台差異。兩邊皆記錄六項特殊 token 排名檢查通過。
+- 重要決策：以已提交的 18 題快照重算答案分數，另以測試驗證 CLI 與封裝。最終 ZIP、原始 WARC、真實索引及 Ollama 目前不在本次工作區。
+- 測試與下一步：`pdfinfo README.pdf` 確認為一頁。安裝 `requirements.txt` 後執行 `python -m pytest -q -rs`，並查核 Windows 基準是否受到封裝流程檢查。
+
+### 審查發現與驗收狀態
+
+- 已完成：18 筆快照的題號、語言、類型、題目、預期文件和答案均與正式題集相符。以 `.venv/bin/python evaluate_answers.py -o <暫存報告>` 重算，無 RAG 1/18、有 RAG 15/18、拒答 3 題，與提交報告僅評分日期不同。15 題答對的 RAG 回答皆引用預期文件。
+- 封裝缺口：`make_zip.py` 只比對 postings 壓縮清單與本機來源，未和 `canonical_index.json` 比對。以測試用索引搭配 B 線真實基準檔重現，postings SHA-256 不同仍產出 3,795 bytes 的 ZIP，且通過 CRC。這證明封裝可成功但帶錯索引，尚未確認隊友實際的 ZIP 有此問題。
+- 交付缺口：B4 計畫要求 3–4 張 CLI 比較截圖，B-line 未追蹤對應 PNG。完整 Markdown 和 JSONL 快照已提交。最終 ZIP 尚待取得，實際大小、基準雜湊與乾淨環境首次啟動待驗。
+- 下一步：以 Windows 正式索引封裝，核對 ZIP 的 `output/postings.pack.json` 中 `sha256` 與 `canonical_index.json` 的 `postings_sha256`，核對 ZIP 不超過 64,000,000 bytes，解壓後用 Ollama 試跑至少一題特殊題並核對來源引用；補上 B4 截圖。確認交件後再撰寫兩千字元內的報告。
+- 測試結果：`.venv/bin/python -m pytest -q -rs` → **115 passed、7 skipped、0 failed**（94.67 秒）。4 項需真實索引，3 項需 Ollama。`.venv/bin/python make_zip.py` 在此工作區因缺少 `output/meta.json` 停止；GitHub Releases 目前也沒有交件 ZIP。架構報告等交付問題確認後再撰寫。
