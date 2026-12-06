@@ -110,3 +110,17 @@
 - 交付缺口：B4 計畫要求 3–4 張 CLI 比較截圖，B-line 未追蹤對應 PNG。完整 Markdown 和 JSONL 快照已提交。最終 ZIP 尚待取得，實際大小、基準雜湊與乾淨環境首次啟動待驗。
 - 下一步：以 Windows 正式索引封裝，核對 ZIP 的 `output/postings.pack.json` 中 `sha256` 與 `canonical_index.json` 的 `postings_sha256`，核對 ZIP 不超過 64,000,000 bytes，解壓後用 Ollama 試跑至少一題特殊題並核對來源引用；補上 B4 截圖。確認交件後再撰寫兩千字元內的報告。
 - 測試結果：`.venv/bin/python -m pytest -q -rs` → **115 passed、7 skipped、0 failed**（94.67 秒）。4 項需真實索引，3 項需 Ollama。`.venv/bin/python make_zip.py` 在此工作區因缺少 `output/meta.json` 停止；GitHub Releases 目前也沒有交件 ZIP。架構報告等交付問題確認後再撰寫。
+
+## B 線真實資料打包驗證
+
+- 目標：用工作區實際重建並打包，驗證成品大小、解壓還原及 Windows 正式索引基準的比對結果。
+- 已完成：從先前的 Google Drive 來源取回原始 `07.warc.gz`（178,766,729 bytes）。SHA-256 為 `60af4b06e8aaa6d74d2d2a4b7c3a9ce40b63db63d6a65c252b22b434818e4a6b`，和 lock 一致。
+- 決策與測試：在這個 Linux 工作區執行 `.venv/bin/python -u rebuild_index.py`，保留 B 線已提交的 Windows 基準。重建開始，日誌位於 `.venv/rebuild-b-line-linux.log`。
+- 下一步：索引完成後執行 `.venv/bin/python make_zip.py`，並核對壓縮檔大小、封裝的 postings 雜湊及解壓後檢索。
+- 索引里程碑：HW1 倒排索引完成（304 秒），共 31,480 份文件、346,794 個詞。重建進入 prep；同時以專案的 `pack_index.py pack` 在獨立暫存目錄預先壓縮已完成的 postings，待內建還原驗證通過後才交給 `make_zip.py`。
+- Postings 壓縮往返驗證成功：201,086,945 bytes 壓成 31,141,720 bytes，還原 SHA-256 與原始 Linux postings 一致（`ac2ba927ea941b5df56e8283fe69bdac666534eb6245a0dc73138c5cf67c2fd1`）。
+- Prep 完成（296 秒，31,480 筆 response records），詞典、抽樣 offsets、文件長度、norm、champion lists 與 surface vocabulary 均通過重建驗證。接續建置額外索引表與 doc store。
+- 真實 Linux 索引重建完成（826 秒），六項特殊 token 排名檢查全數通過。Linux postings SHA-256 重現前次 A 線結果，與 B 線 Windows 基準不同。已開始 `.venv/bin/python make_zip.py -o dist/team27_hw3-linux-review.zip` 及 `.venv/bin/python -m pytest -q -m index -rs`。
+- 真實 Linux 交件格式 ZIP 已產出，`make_zip.py` 的容量與 CRC 檢查通過。真實索引測試為 3 通過、1 跳過（需要 Ollama）。接續從乾淨解壓目錄還原並重跑檢索。
+- 最終驗證：`dist/team27_hw3-linux-review.zip` 為 **60,526,276 bytes**，比上限少 3,473,724 bytes，共 78 個項目，CRC 通過且未包含 WARC。從乾淨目錄執行 `evaluate_retrieval.py`，七張索引表與 postings 皆自動還原並通過 SHA-256 檢查，正式 18 題重現 hit@1 **14/18**、hit@5 **16/18**。報告位於 `dist/linux-review-retrieval.md`。
+- 重要決策與未完成：ZIP 內的 postings hash 與本機 Linux 索引一致，但不同於 ZIP 所附的 Windows 基準，使用完整真實資料重現了先前的封裝驗證缺口。此次 ZIP 供 Linux 驗證；正式 Windows ZIP 仍需核對大小與索引雜湊。此次未啟動 Ollama，模型生成測試跳過。ZIP 與 WARC 均依既有忽略規則留在工作區。
